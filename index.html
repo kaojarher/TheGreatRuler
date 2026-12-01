@@ -918,6 +918,8 @@ const RENAME=[];const rn=s=>s;
   if(sv&&sv.P){
     const sp=sv.P;
     Object.assign(P,sp);
+    if(sp.nameCustom===undefined)P.nameCustom=!Object.values(COSTUMES).some(c=>c.n===sp.name)&&sp.name!=='Rta';
+    if(!P.nameCustom&&COSTUMES[P.costume])P.name=COSTUMES[P.costume].n;
     P.stats=Object.assign({STR:5,AGI:5,VIT:5,INT:5,DEX:5,LUK:5},sp.stats);
     P.cons=Object.assign({exp:0,bag:0,rename:0,rstat:0,rskill:0},sp.cons);
     P.mount={own:(sp.mount&&sp.mount.own)||[],cur:(sp.mount&&sp.mount.cur)||null,on:false};
@@ -1821,7 +1823,7 @@ ACT.sReset=()=>{
 ACT.rename=()=>{
   if(P.cons.rename<1){addChat('[系統] 需要「改名卡」（可在現金商店購買）。');return false}
   showModal('改名','<input id="newname" class="inp" maxlength="8" placeholder="新名字（1–8 字）" value="'+esc(P.name)+'">',
-    [{t:'確定',c:'gold',f:()=>{const v=$('newname').value.trim().slice(0,8);if(!v)return;P.name=v;P.cons.rename--;sys('名字已改為 <b class="y">'+esc(v)+'</b>');renderWin()}},{t:'取消'}]);
+    [{t:'確定',c:'gold',f:()=>{const v=$('newname').value.trim().slice(0,8);if(!v)return;P.name=v;P.nameCustom=true;P.cons.rename--;sys('名字已改為 <b class="y">'+esc(v)+'</b>');renderWin()}},{t:'取消'}]);
   setTimeout(()=>{const i=$('newname');if(i){i.style.touchAction='auto';i.style.userSelect='text'}},0);
   return false;
 };
@@ -1830,7 +1832,9 @@ ACT.eqQ=v=>{equipItem(v);recalc()};
 ACT.cosGo=id=>{
   const c=COSTUMES[id];
   if(!P.costumes.includes(id)){if(P.jade<c.jade){addChat('[系統] 玉不足。');return}P.jade-=c.jade;P.costumes.push(id)}
-  P.costume=id;recalc();drawAvatar();
+  P.costume=id;
+  if(!P.nameCustom){P.name=c.n;sys('角色名稱已切換為 <b class="y">'+esc(c.n)+'</b>')}
+  recalc();drawAvatar();if(typeof renderWin==='function')renderWin();
 };
 ACT.yyGo=v=>{
   const cost=P.yy==='none'?0:100*P.lv;
