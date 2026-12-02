@@ -310,6 +310,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .mo-row button{flex:1;background:#3a2a18;border:2px solid var(--line);border-radius:3px;font-size:.72rem;padding:.15rem 0}
 .mo-row input{flex:1;min-width:0;touch-action:auto}
 #moBtn.on{background:#2f5a2a;border-color:#9be07a}
+#moX{position:absolute;right:.45rem;top:.45rem;z-index:2;width:1.5rem;height:1.5rem;padding:0;font-size:.8rem;line-height:1;background:rgba(26,19,12,.85);border:1px solid var(--line);border-radius:3px}
+#moX:active{filter:brightness(1.4)}
 #moHelp{font-size:.66rem;line-height:1.35;color:#bfb08a;margin-top:.2rem;display:none}
 #mo.help #moHelp{display:block}
 </style>
@@ -356,7 +358,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div id="chatForm"><input id="chatInput" maxlength="40" placeholder="輸入訊息…"><button id="chatSend" class="gold">送出</button></div>
   </div>
   <div id="mo" class="panel">
-    <div id="moView"><video id="moVid" playsinline muted></video><canvas id="moCv" width="240" height="180"></canvas></div>
+    <button id="moX" title="關閉動作感測">✕</button><div id="moView"><video id="moVid" playsinline muted></video><canvas id="moCv" width="240" height="180"></canvas></div>
     <div id="moSt">未啟動</div>
     <div class="mo-row"><button id="moCal">校正</button><button id="moFlip">左右反向</button><button id="moQ">說明</button></div>
     <div class="mo-row"><span style="font-size:.68rem">靈敏</span><input id="moSens" type="range" min="50" max="180" value="100"></div>
@@ -3282,6 +3284,7 @@ function moLoop(){cancelAnimationFrame(MO.raf);MO.raf=requestAnimationFrame(moFr
 moEl.btn.addEventListener('pointerdown',e=>{e.preventDefault();MO.on||MO.loading?moStop():moStart()});
 $('moCal').addEventListener('pointerdown',e=>{e.preventDefault();moCalib()});
 $('moFlip').addEventListener('pointerdown',e=>{e.preventDefault();MO.flip=!MO.flip;$('moFlip').style.opacity=MO.flip?1:.7;$('moFlip').style.borderColor=MO.flip?'#9be07a':''});
+$('moX').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();moStop();addChat('[系統] 動作感測已關閉。')});
 $('moQ').addEventListener('pointerdown',e=>{e.preventDefault();moEl.box.classList.toggle('help')});
 $('moSens').addEventListener('input',e=>{MO.sens=+e.target.value/100});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MO.on){moStop()}});
